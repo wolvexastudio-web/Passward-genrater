@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StrongPass Generator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #080d18;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.app {
+    background: #111a2b;
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid #263653;
+    box-shadow: 0 0 40px #0008;
+}
+
+h1 {
+    text-align: center;
+    color: #42d9ff;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #8998b5;
+    margin-bottom: 25px;
+}
+
+.password-box {
+    background: #080f1e;
+    padding: 17px;
+    border-radius: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid #293b59;
+}
+
+#password {
+    background: transparent;
+    border: none;
+    color: #42d9ff;
+    font-size: 16px;
+    width: 100%;
+    outline: none;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+.copy {
+    background: #243650;
+    color: white;
+}
+
+.generate {
+    background: #42d9ff;
+    color: #07101e;
+    width: 100%;
+    margin-top: 18px;
+    font-size: 16px;
+}
+
+.settings {
+    margin-top: 25px;
+}
+
+.settings h3 {
+    margin-bottom: 15px;
+    color: #42d9ff;
+}
+
+.setting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+    color: #c5d0e4;
+}
+
+input[type="checkbox"] {
+    accent-color: #42d9ff;
+    width: 18px;
+    height: 18px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #42d9ff;
+}
+
+.length-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.strength {
+    margin-top: 20px;
+    color: #aab8cf;
+    font-size: 14px;
+}
+
+.bar {
+    height: 7px;
+    background: #27344a;
+    border-radius: 10px;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+#strengthBar {
+    height: 100%;
+    width: 0%;
+    background: #42d9ff;
+    transition: 0.3s;
+}
+
+.footer {
+    text-align: center;
+    color: #61728f;
+    margin-top: 25px;
+    font-size: 12px;
+}
+
+#message {
+    color: #42d9ff;
+    text-align: center;
+    margin-top: 10px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>🔐 StrongPass</h1>
+<p class="subtitle">Generate powerful passwords</p>
+
+<div class="password-box">
+    <input id="password" readonly placeholder="Your password">
+    <button class="copy" onclick="copyPassword()">COPY</button>
+</div>
+
+<div class="strength">
+    Password Strength: <span id="strengthText">Not generated</span>
+    <div class="bar">
+        <div id="strengthBar"></div>
+    </div>
+</div>
+
+<button class="generate" onclick="generatePassword()">
+    ⚡ Generate Password
+</button>
+
+<div class="settings">
+
+<h3>⚙️ Settings</h3>
+
+<div class="length-info">
+    <span>Password Length</span>
+    <span id="lengthValue">16</span>
+</div>
+
+<input type="range" id="length" min="4" max="64" value="16">
+
+<div class="setting">
+    <label>Uppercase (A-Z)</label>
+    <input type="checkbox" id="upper" checked>
+</div>
+
+<div class="setting">
+    <label>Lowercase (a-z)</label>
+    <input type="checkbox" id="lower" checked>
+</div>
+
+<div class="setting">
+    <label>Numbers (0-9)</label>
+    <input type="checkbox" id="numbers" checked>
+</div>
+
+<div class="setting">
+    <label>Symbols (!@#$%)</label>
+    <input type="checkbox" id="symbols" checked>
+</div>
+
+</div>
+
+<p id="message"></p>
+
+<div class="footer">
+    StrongPass Generator v1.0
+</div>
+
+</div>
+
+<script>
+
+const lengthInput = document.getElementById("length");
+
+lengthInput.addEventListener("input", () => {
+    document.getElementById("lengthValue").textContent =
+    lengthInput.value;
+});
+
+function randomIndex(max) {
+    const array = new Uint32Array(1);
+    const limit = Math.floor(4294967296 / max) * max;
+
+    let value;
+
+    do {
+        crypto.getRandomValues(array);
+        value = array[0];
+    } while (value >= limit);
+
+    return value % max;
+}
+
+function generatePassword() {
+
+    const length = Number(lengthInput.value);
+
+    let chars = "";
+    let required = [];
+
+    if (upper.checked) {
+        chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        required.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    }
+
+    if (lower.checked) {
+        chars += "abcdefghijklmnopqrstuvwxyz";
+        required.push("abcdefghijklmnopqrstuvwxyz");
+    }
+
+    if (numbers.checked) {
+        chars += "0123456789";
+        required.push("0123456789");
+    }
+
+    if (symbols.checked) {
+        chars += "!@#$%^&*()_+-=[]{}?";
+        required.push("!@#$%^&*()_+-=[]{}?");
+    }
+
+    if (!chars) {
+        alert("Please select at least one character type!");
+        return;
+    }
+
+    let result = [];
+
+    for (let group of required) {
+        result.push(group[randomIndex(group.length)]);
+    }
+
+    while (result.length < length) {
+        result.push(chars[randomIndex(chars.length)]);
+    }
+
+    for (let i = result.length - 1; i > 0; i--) {
+        let j = randomIndex(i + 1);
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    const password = result.join("");
+
+    document.getElementById("password").value = password;
+
+    calculateStrength(password);
+
+    document.getElementById("message").textContent =
+    "New password generated successfully!";
+}
+
+function calculateStrength(password) {
+
+    let score = 0;
+
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    if (password.length >= 16) score++;
+
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    let labels = ["Weak", "Weak", "Fair", "Good", "Strong", "Very Strong", "Excellent", "Excellent"];
+
+    document.getElementById("strengthText").textContent =
+    labels[score];
+
+    document.getElementById("strengthBar").style.width =
+    (score / 7 * 100) + "%";
+}
+
+async function copyPassword() {
+
+    const password = document.getElementById("password").value;
+
+    if (!password) {
+        document.getElementById("message").textContent =
+        "Generate a password first!";
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(password);
+
+        document.getElementById("message").textContent =
+        "Password copied! ✓";
+    } catch {
+        document.getElementById("message").textContent =
+        "Clipboard unavailable. Copy it manually.";
+    }
+}
+
+generatePassword();
+
+</script>
+
+</body>
+</html>
